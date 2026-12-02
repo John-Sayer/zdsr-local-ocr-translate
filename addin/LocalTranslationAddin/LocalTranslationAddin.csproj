@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <PlatformTarget>x86</PlatformTarget>
+    <AssemblyName>LocalTranslationAddin</AssemblyName>
+    <RootNamespace>LocalTranslationAddin</RootNamespace>
+    <LangVersion>latest</LangVersion>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <!-- Directory that contains ZDSRTranslationAddin.dll (the ZDSR installation). -->
+    <ZdsrDir Condition="'$(ZdsrDir)' == ''">C:\Program Files (x86)\zdsr\zdsr</ZdsrDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="ZDSRTranslationAddin">
+      <HintPath>$(ZdsrDir)\ZDSRTranslationAddin.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Compile Include="..\Common\LocalService.cs" />
+  </ItemGroup>
+</Project>

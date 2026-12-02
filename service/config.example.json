@@ -1,0 +1,39 @@
+{
+  "port": 26610,
+  "backend": "openai",
+  "base_url": "http://127.0.0.1:1234",
+  "model": "local-model",
+  "api_key": "",
+  "llama_server": "C:\\path\\to\\llama-server.exe",
+  "model_path": "C:\\path\\to\\translation-model.gguf",
+  "internal_port": 26611,
+  "context": 2048,
+  "chunk_tokens": 700,
+  "temperature": 0.2,
+  "top_p": 0.6,
+  "max_tokens": 1024,
+  "request_timeout": 180,
+  "idle_minutes": 10,
+  "preload": false,
+  "ocr": {
+    "model_dir": "models/ppocrv6",
+    "size": "small",
+    "cpu_size": "small",
+    "use_cuda": true,
+    "gpu_mem_mb": 2048,
+    "limit_side": 960,
+    "cpu_fallback": true,
+    "min_score": 0.6,
+    "upscale_below": 0
+  },
+  "filter": {
+    "min_chars": 1,
+    "big_ratio": 0
+  },
+  "subtitle": {
+    "enabled": true,
+    "stream_gap_s": 2.0,
+    "same_ratio": 0.85,
+    "stable_s": 0.6
+  }
+}

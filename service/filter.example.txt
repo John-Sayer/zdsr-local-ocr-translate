@@ -1,0 +1,13 @@
+# OCR filter rules. One rule per line. Lines starting with # are ignored.
+#
+#   plain text        drop the whole line if it contains this text (case-insensitive)
+#   re:PATTERN        drop the whole line if the regular expression matches
+#   del:PATTERN       remove the matched part and keep the rest of the line
+#   rep:WRONG=>RIGHT  replace a recurring OCR error
+#
+# Edit filter.txt next to config.json; changes take effect immediately.
+# Examples (remove the leading # to enable):
+# re:^v?\d+(\.\d+){1,3}$
+# re:^(FPS|fps)\s*[:：]?\s*\d+
+# re:^[\s\-–—~·•]*\d{1,4}\s*$
+# del:\[[A-Z]\]

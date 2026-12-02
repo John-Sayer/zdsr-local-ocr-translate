@@ -1,0 +1,8 @@
+# Term glossary. One entry per line: source<TAB>target.
+# An entry is only sent to the model when the source text appears in the
+# text being translated.  Lines starting with # are ignored.
+# Edit glossary.txt next to config.json; changes take effect immediately.
+API	接口
+CPU	处理器
+invoice	发票
+deadline	截止日期

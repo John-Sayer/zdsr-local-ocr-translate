@@ -1,0 +1,37 @@
+# Local configuration
+service/config.json
+service/glossary.txt
+service/filter.txt
+service/python_path.txt
+service/llama-server.pid
+service/*.log
+
+# Models and large data
+service/models/
+models/
+*.onnx
+*.gguf
+*.bin
+downloads/
+tests/
+
+# Logs and runtime
+logs/
+start.vbs
+
+# Build outputs
+build/
+bin/
+obj/
+.vs/
+*.user
+*.dll
+*.pdb
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Local-only inputs for tools/check_repo.py
+tools/*.local.txt

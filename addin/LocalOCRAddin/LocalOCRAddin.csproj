@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <PlatformTarget>x86</PlatformTarget>
+    <AssemblyName>LocalOCRAddin</AssemblyName>
+    <RootNamespace>LocalOCRAddin</RootNamespace>
+    <LangVersion>latest</LangVersion>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <!-- Directory that contains ZDSROCRAddin.dll (the ZDSR installation). -->
+    <ZdsrDir Condition="'$(ZdsrDir)' == ''">C:\Program Files (x86)\zdsr\zdsr</ZdsrDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="System.Drawing" />
+    <Reference Include="ZDSROCRAddin">
+      <HintPath>$(ZdsrDir)\ZDSROCRAddin.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Compile Include="..\Common\LocalService.cs" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,25 @@
+zdsr-local-ocr
+
+This product is licensed under the Apache License, Version 2.0.
+
+Third-party components and services:
+
+- ZDSR (争渡读屏): proprietary. The ZDSR SDK and binaries are not included.
+  Building the addins requires a ZDSR installation and its official OCR and
+  translation addin interfaces.
+- RapidOCR: Apache License 2.0. Used as the OCR pipeline.
+- PP-OCRv6 models: Apache License 2.0, published by the PaddleOCR project
+  and redistributed by RapidOCR. Model weights are not included in this
+  repository; download them separately.
+- ONNX Runtime: MIT License. Installed as a Python package; not included.
+- Pillow: HPND License. Installed as a Python package; not included.
+- NumPy: BSD 3-Clause License. Installed as a Python package; not included.
+- llama.cpp: MIT License. Not included; install it separately if you use the
+  llama-server backend.
+- Hy-MT3 model weights: Apache License 2.0. Not included; see
+  <https://huggingface.co/tencent/Hy-MT3-1.8B>.
+- LM Studio: optional, proprietary. Not included.
+- Python standard library.
+
+The names of the copyright holders may not be used to endorse or promote
+products derived from this software without specific prior written permission.
