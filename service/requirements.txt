@@ -1,6 +1,6 @@
 # Tested versions (2026-12-02). See docs/DEPENDENCIES.md.
 rapidocr==3.9.2
-pillow==12.3.0
+pillow==13.0.0
 numpy==2.5.3
 opencv-python==5.0.0.93
 
