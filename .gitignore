@@ -2,7 +2,7 @@
 service/config.json
 service/glossary.txt
 service/filter.txt
-service/python_path.txt
+python_path.txt
 service/llama-server.pid
 service/*.log
 

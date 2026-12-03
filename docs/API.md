@@ -116,8 +116,9 @@ Chinese-target requests and English otherwise.
 
 HTTP 400 means the image could not be decoded. HTTP 500 means OCR or
 translation failed; the response body contains the error message. The
-service also writes a line to `logs/service.log` for every request and
-error.
+service also writes a line to the `logs` folder inside the service
+directory (`service\logs\service.log` under the install root) for every
+request and error.
 
 ## Privacy
 

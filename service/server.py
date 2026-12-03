@@ -204,7 +204,10 @@ class Backend:
                 except Exception:
                     pass
                 if self.proc.poll() is not None:
-                    raise RuntimeError("llama-server exited during startup; see logs/llama-server.log")
+                    raise RuntimeError(
+                        "llama-server exited during startup; "
+                        "see logs/llama-server.log in the service directory"
+                    )
                 time.sleep(0.25)
             self.proc.terminate()
             self.proc = None
@@ -369,6 +372,10 @@ class OcrEngine:
         ]
 
 
+_cache = {}
+_cache_lock = threading.Lock()
+CACHE_LIMIT = 5000
+
 _glossary = []
 _glossary_mtime = 0.0
 _glossary_lock = threading.Lock()
@@ -379,6 +386,14 @@ def glossary() -> list:
     try:
         mtime = os.path.getmtime(GLOSSARY_PATH)
     except OSError:
+        with _glossary_lock:
+            if _glossary_mtime:
+                # The glossary was deleted. Drop the old terms and any
+                # translations that were produced with them.
+                _glossary = []
+                _glossary_mtime = 0.0
+                with _cache_lock:
+                    _cache.clear()
         return []
     with _glossary_lock:
         if mtime != _glossary_mtime:
@@ -390,6 +405,10 @@ def glossary() -> list:
                         source, target = line.rstrip("\n").split("\t", 1)
                         entries.append((source.strip(), target.strip()))
             _glossary = entries
+            # A glossary change must also affect text that was already
+            # translated and cached with the old terms.
+            with _cache_lock:
+                _cache.clear()
         return _glossary
 
 
@@ -458,15 +477,15 @@ def _make_prompt(chunk: str, target: str, hits: list, chinese: bool) -> str:
     )
 
 
-_cache = {}
-_cache_lock = threading.Lock()
-CACHE_LIMIT = 5000
-
-
 def translate(text: str, src: str, dst: str) -> str:
     text = text.strip()
     if not text:
         return ""
+
+    # Load the glossary before the cache lookup. A changed or deleted
+    # glossary clears the cache here, so an old translation cannot be
+    # returned with the previous terms.
+    terms = glossary()
     key = (text, dst)
     with _cache_lock:
         if key in _cache:
@@ -481,7 +500,7 @@ def translate(text: str, src: str, dst: str) -> str:
 
     out = []
     for chunk in chunks:
-        hits = [(a, b) for a, b in glossary() if a.lower() in chunk.lower()]
+        hits = [(a, b) for a, b in terms if a.lower() in chunk.lower()]
         prompt = _make_prompt(chunk, target, hits, chinese)
         out.append(
             BACKEND.chat(

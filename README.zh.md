@@ -3,7 +3,7 @@
 [English](README.md) | 简体中文
 
 给争渡读屏用的本地 OCR 和本地翻译。两个插件都把活交给 `127.0.0.1` 上的同一个
-小服务；图片和文字都不离开本机。
+小服务；使用本地后端时，图片和文字都不离开本机。
 
 - **本地 OCR**：PP-OCRv6，经 RapidOCR 和 ONNX Runtime 运行，可选显卡加速，
   显卡不可用时自动改用 CPU。
@@ -20,17 +20,14 @@
 
 项目还在早期，接口和配置可能变化。
 
-## 依赖
+## 测试环境
 
-- Windows 10/11 x64
-- 争渡读屏，版本需支持 OCR 插件和翻译插件
-- Python 3.10 或更新版本
-- .NET SDK 6.0+ 和 .NET Framework 4.8 targeting pack（构建插件用）
-- NVIDIA 显卡可选；CPU 也能 OCR，但慢一些
-- LM Studio 或 llama.cpp 的 `llama-server`，以及一个兼容的翻译模型
+在 Windows 11 x64 上实测：争渡读屏 26.7、Python 3.14.7、.NET SDK 10.0.401、
+RapidOCR 3.9.2、ONNX Runtime GPU 1.30.0。翻译后端用 llama.cpp b11461 和
+Hy-MT3-1.8B Q8_0，显卡是 NVIDIA GPU。
 
-版本、许可证和“哪些东西不随仓库分发”见
-[docs/DEPENDENCIES.md](docs/DEPENDENCIES.md)。
+NVIDIA 显卡可选；CPU 也能 OCR，但慢一些。完整依赖版本见
+[docs/DEPENDENCIES.md](docs/DEPENDENCIES.md)。其他版本可能能用，但没有实测。
 
 ## 快速开始
 
@@ -134,6 +131,14 @@ OCR 插件有四种类型：过滤 / 不过滤 / 翻译成中文 过滤 / 翻译
 ## 参与贡献
 
 欢迎提交 issue 和 pull request。发布前请运行 `python tools/check_repo.py`。
+
+## 免责声明
+
+本项目是独立的第三方开源项目，与争渡读屏及其开发者没有隶属、背书或授权关系。
+争渡是其权利人的商标。
+
+仓库不包含争渡的二进制文件、SDK 文件、图标，也不包含任何绕过争渡授权机制的
+代码。发布产物里也不能加入这些内容。
 
 ## 许可证
 

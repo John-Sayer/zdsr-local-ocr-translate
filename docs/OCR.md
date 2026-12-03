@@ -7,7 +7,7 @@ recognition models are loaded from `ocr.model_dir` (`models/ppocrv6` by
 default). Two model sizes are supported:
 
 - `small` - about 31 MB of model files, about 1 GB of GPU memory, roughly
-  0.2-0.3 seconds for a 1920x1080 screenshot on a mid-range NVIDIA GPU.
+  0.2-0.3 seconds for a 1920x1080 screenshot on a tested NVIDIA GPU.
 - `medium` - about 139 MB of model files, more accurate on small text, and
   uses about 2.6 GB of GPU memory at a 1280-pixel longest edge.
 

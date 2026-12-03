@@ -2,7 +2,8 @@
 
 ## The service does not start
 
-- Check that Python 3.10 or newer is installed: `python --version`.
+- Check that Python 3.14.7 (the tested version) is installed:
+  `python --version`.
 - Run the service in a console to see the error:
 
   ```powershell
@@ -41,7 +42,7 @@ python -c "import onnxruntime; print(onnxruntime.get_available_providers())"
 
 `CUDAExecutionProvider` must be in the list. If it is missing:
 
-- Install `onnxruntime-gpu`, not `onnxruntime`.
+- Install `onnxruntime-gpu` 1.30.0 (tested), not `onnxruntime`.
 - Install a CUDA runtime compatible with the ONNX Runtime version.
 - The service adds `site-packages\nvidia\*\bin` to the DLL search path. If
   you installed the CUDA libraries elsewhere, add that directory to `PATH`.
@@ -69,11 +70,8 @@ CPU. Lower `ocr.limit_side` or `ocr.gpu_mem_mb`, or set
 
 ZDSR may still be using its built-in translation engine. Open ZDSR's
 translation engine settings, choose `本地翻译`, add the language pair
-(for example automatic to Chinese) and set it as the default.
-
-The selected engine is recorded in ZDSR's `translation.json` under the
-user data directory (`bDefault`), not in `main.ini`. Changing the engine in
-the ZDSR settings is the supported way.
+(for example automatic to Chinese) and set it as the default. Use ZDSR's
+own settings; no manual configuration file edits are needed.
 
 ## Connection reset (WinError 10054)
 
@@ -105,8 +103,8 @@ LM Studio for the `openai` backend).
 - The first request after an idle period includes model loading time.
 - With the `llama-server` backend, the service stops the model after
   `idle_minutes` of inactivity to free memory.
-- A llama.cpp build must support your GPU architecture. Very new NVIDIA
-  GPUs need a recent CUDA build.
+- A llama.cpp build must support your GPU architecture. The tested build is
+  b11461 (CUDA 13.4). Very new NVIDIA GPUs need a recent CUDA build.
 
 ## The translation addin reports a timeout
 
@@ -121,9 +119,10 @@ If you use a system-wide proxy, make sure localhost is in its bypass list.
 
 ## Logs
 
-- `logs/service.log` - one line per OCR/translation request, timings and
-  errors. The file is rotated to `service.log.old` at 2 MB.
-- `logs/llama-server.log` - output from the llama-server process.
+- `service\logs\service.log` (under the install root) - one line per
+  OCR/translation request, timings and errors. The file is rotated to
+  `service.log.old` at 2 MB.
+- `service\logs\llama-server.log` - output from the llama-server process.
 - ZDSR's own log - addin load errors.
 
 When the service is started with `pythonw.exe`, it has no console window, so

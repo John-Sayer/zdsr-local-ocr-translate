@@ -3,8 +3,8 @@
 English | [简体中文](README.zh.md)
 
 Local OCR and translation for the ZDSR screen reader. Both addins send their
-work to one small service on `127.0.0.1`; images and text never leave the
-machine.
+work to one small service on `127.0.0.1`; with a local backend, images and
+text never leave the machine.
 
 - **Local OCR** - PP-OCRv6 through RapidOCR and ONNX Runtime, with optional
   GPU acceleration and a CPU fallback.
@@ -24,17 +24,15 @@ troubleshooting).
 
 This is an early project. Interfaces and configuration may change.
 
-## Requirements
+## Tested environment
 
-- Windows 10 or 11 x64
-- ZDSR with OCR and translation addin support
-- Python 3.10 or newer
-- .NET SDK 6.0+ and the .NET Framework 4.8 targeting pack (to build the
-  addins)
-- An NVIDIA GPU is optional; CPU OCR works but is slower
-- LM Studio or llama.cpp `llama-server`, plus a compatible translation model
+Tested on Windows 11 x64 with ZDSR 26.7, Python 3.14.7, .NET SDK 10.0.401,
+RapidOCR 3.9.2 and ONNX Runtime GPU 1.30.0. The translation backend was
+llama.cpp b11461 with Hy-MT3-1.8B Q8_0 on an NVIDIA GPU.
 
-See [docs/DEPENDENCIES.md](docs/DEPENDENCIES.md) for details and licenses.
+An NVIDIA GPU is optional; CPU OCR works but is slower. Exact dependency
+versions are in [docs/DEPENDENCIES.md](docs/DEPENDENCIES.md). Other versions
+may work but have not been tested.
 
 ## Quick start
 
@@ -142,6 +140,15 @@ leave the machine; that is outside the local-only design.
 
 Issues and pull requests are welcome. Run `python tools/check_repo.py`
 before publishing changes.
+
+## Disclaimer
+
+This is an independent third-party project. It is not affiliated with,
+endorsed by, or authorized by ZDSR or its developer. ZDSR is a trademark of
+its owner.
+
+The repository does not include ZDSR binaries, SDK files, icons, or any code
+that bypasses ZDSR licensing. Release artifacts must not add them.
 
 ## License
 

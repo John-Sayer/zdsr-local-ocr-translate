@@ -78,7 +78,7 @@ if ($PythonExe) {
         (New-Object System.Text.UTF8Encoding -ArgumentList $false))
     Write-Host "Python: $pythonw"
 } else {
-    Write-Warning 'python was not found. Install Python 3.10+ and run this script again, or start the service manually.'
+    Write-Warning 'python was not found. Install Python 3.14.7 (the tested version) and run this script again, or start the service manually.'
 }
 
 # Install the addins next to the ZDSR installation.

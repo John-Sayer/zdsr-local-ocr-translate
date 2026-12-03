@@ -6,7 +6,8 @@ models are downloaded separately.
 ## OCR models
 
 The service expects these files in `ocr.model_dir`
-(`models/ppocrv6` by default):
+(`models/ppocrv6` by default). Both `small` and `medium` were tested; the
+default is `small`.
 
 ```text
 PP-OCRv6_det_small.onnx     about 9.9 MB
@@ -54,13 +55,14 @@ and redistributed by RapidOCR. RapidOCR itself is Apache-2.0.
 The service does not hardcode a model. It reads the backend and model from
 `config.json`, so replacing the model does not require code changes.
 
-The tested model is Tencent Hunyuan Hy-MT3-1.8B:
+The tested model is Tencent Hunyuan Hy-MT3-1.8B, Q8_0 quantisation:
 
 - Model card: <https://huggingface.co/tencent/Hy-MT3-1.8B>
 - GGUF files: <https://huggingface.co/tencent/Hy-MT3-1.8B-GGUF>
 - ModelScope: <https://modelscope.cn/models/Tencent-Hunyuan/Hy-MT3-1.8B-GGUF>
 - Licence: Apache-2.0
-- GGUF sizes: Q4_K_M about 1.35 GB, Q8_0 about 1.91 GB
+- Tested file: `Hy-MT3-1.8B-Q8_0.gguf` (about 1.91 GB)
+- Other GGUF size: Q4_K_M about 1.35 GB, estimated to work but not tested
 - Maximum context: 8192 tokens
 - Languages: 102
 
@@ -74,8 +76,8 @@ It sends `temperature` (default 0.2 for stable screen-reader output),
 `top_p` (0.6) and `max_tokens` (1024). A dedicated translation model usually
 gives better results than a general chat model.
 
-Memory: Q8_0 needs about 2 GB of GPU memory; Q4_K_M needs about 1.4 GB.
-CPU inference works but is slower.
+Memory: Q8_0 needs about 2 GB of GPU memory. Q4_K_M needs about 1.4 GB and
+is estimated to work, but was not tested. CPU inference works but is slower.
 
 ## Use it with LM Studio (openai backend)
 
@@ -93,6 +95,9 @@ CPU inference works but is slower.
    ```
 
 5. Start the service and translate a short sentence.
+
+LM Studio is estimated to work through its OpenAI-compatible backend but
+was not tested.
 
 ## Use it with llama-server
 
@@ -114,8 +119,9 @@ CPU inference works but is slower.
 3. Start the service. It launches llama-server on demand and stops it after
    `idle_minutes` of inactivity.
 
-The service writes llama-server output to `logs/llama-server.log` and its
-PID to `service/llama-server.pid`.
+The tested llama.cpp build is b11461 (CUDA 13.4). The service writes
+llama-server output to `service\logs\llama-server.log`
+and its PID to `service\llama-server.pid`, both under the install root.
 
 ## Use another model
 

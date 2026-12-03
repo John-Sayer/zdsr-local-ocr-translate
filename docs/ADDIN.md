@@ -9,7 +9,9 @@ Both are 32-bit .NET Framework 4.8 DLLs and both talk to the same local
 service.
 
 The ZDSR SDK DLLs are proprietary and are **not** included in this
-repository. You need a working ZDSR installation to build the addins.
+repository. You need a working ZDSR installation to build the addins. This
+is an independent third-party project and is not affiliated with or
+authorized by ZDSR.
 
 ## OCR addin
 
@@ -56,8 +58,8 @@ into chunks by the service.
 
 ## Build
 
-Requirements: Windows, .NET SDK 6.0 or newer, the .NET Framework 4.8
-targeting pack, and a ZDSR installation.
+Requirements: Windows, .NET SDK 10.0.401 (tested), the .NET Framework 4.8
+targeting pack, and ZDSR 26.7 (tested).
 
 ```powershell
 scripts\build-addins.ps1 -ZdsrDir "C:\Program Files (x86)\zdsr\zdsr"

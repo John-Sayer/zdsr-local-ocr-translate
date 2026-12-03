@@ -5,8 +5,8 @@ This product is licensed under the Apache License, Version 2.0.
 Third-party components and services:
 
 - ZDSR (争渡读屏): proprietary. The ZDSR SDK and binaries are not included.
-  Building the addins requires a ZDSR installation and its official OCR and
-  translation addin interfaces.
+  Building the addins requires a ZDSR installation and its documented OCR
+  and translation addin interfaces.
 - RapidOCR: Apache License 2.0. Used as the OCR pipeline.
 - PP-OCRv6 models: Apache License 2.0, published by the PaddleOCR project
   and redistributed by RapidOCR. Model weights are not included in this
@@ -20,6 +20,11 @@ Third-party components and services:
   <https://huggingface.co/tencent/Hy-MT3-1.8B>.
 - LM Studio: optional, proprietary. Not included.
 - Python standard library.
+
+This is an independent third-party project and is not affiliated with or
+authorized by ZDSR. This repository does not include ZDSR binaries, SDK
+files, icons, or any mechanism that bypasses ZDSR licensing. Release
+artifacts must not add them.
 
 The names of the copyright holders may not be used to endorse or promote
 products derived from this software without specific prior written permission.
