@@ -1,4 +1,4 @@
-# 争渡读屏本地 OCR 与翻译插件（zdsr-local-ocr）
+# 争渡读屏本地 OCR 与翻译插件（zdsr-local-ocr-translate）
 
 [English](README.md) | 简体中文
 
@@ -54,8 +54,8 @@
 打开 PowerShell，依次运行下面四条命令（会拉取代码、建一个独立的 `.venv` 虚拟环境并装好 OCR 需要的包）：
 
 ```powershell
-git clone https://github.com/John-Sayer/zdsr-local-ocr.git
-cd zdsr-local-ocr
+git clone https://github.com/John-Sayer/zdsr-local-ocr-translate.git
+cd zdsr-local-ocr-translate
 
 py -3 -m venv .venv
 .venv\Scripts\python -m pip install -r service\requirements.txt

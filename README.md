@@ -1,4 +1,4 @@
-# ZDSR Local OCR and Translation (zdsr-local-ocr)
+# ZDSR Local OCR and Translation (zdsr-local-ocr-translate)
 
 English | [简体中文](README.zh.md)
 
@@ -54,8 +54,8 @@ See [docs/DEPENDENCIES.md](docs/DEPENDENCIES.md) for the full dependency list an
 Open PowerShell and run these four commands. They clone the code, create a separate `.venv` virtual environment and install the OCR packages:
 
 ```powershell
-git clone https://github.com/John-Sayer/zdsr-local-ocr.git
-cd zdsr-local-ocr
+git clone https://github.com/John-Sayer/zdsr-local-ocr-translate.git
+cd zdsr-local-ocr-translate
 
 py -3 -m venv .venv
 .venv\Scripts\python -m pip install -r service\requirements.txt
