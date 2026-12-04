@@ -17,6 +17,10 @@ Once installed, image recognition, subtitle OCR and foreign-language translation
 - **OCR and translation together**: the OCR addin has four modes. It can return the original text only, or recognise and translate into Chinese in one step. You can also filter out unwanted lines with your own rules.
 - **Offline text translation**: connect to LM Studio or another local OpenAI-compatible service, or let the addin start and stop llama.cpp's `llama-server` on demand so it does not use GPU memory when idle.
 - **One service for both addins**: the OCR addin and the translation addin share one background service on `127.0.0.1:26610`, one configuration file and one log.
+- **Two-column recognition**: For documents, web pages, and list/detail layouts with a left and right column, it reads the left column first and then the right, instead of joining the two columns into one sentence.
+- **Reading order cleanup**: Fragments on the same visual line are joined into one sentence, then output from top to bottom and left to right, without jumping around.
+- **Noise filtering**: Removes watermarks, version numbers, frame rates, fixed button labels, and similar clutter. You can filter by four rule types: drop a line containing text, drop a line by regular expression, delete only the matched part, and correct recurring OCR mistakes; you can also drop lines that are too short or text that is much larger than the body.
+- **Stable continuous recognition**: When watching video or subtitles, it waits for the text to settle before reading, so the same sentence is not read again and again; persistent text such as a status bar is not repeated; when the screen goes blank, the previous screen is not left behind.
 
 ---
 
@@ -47,7 +51,7 @@ See [docs/DEPENDENCIES.md](docs/DEPENDENCIES.md) for the full dependency list an
 
 ## Step-by-step installation
 
-> **Note**: fully exit ZDSR before you start. ZDSR locks the addin DLLs while it is running, and the copy will fail if it is still open.
+> **Note**: fully exit ZDSR before you start. ZDSR locks the addin DLLs while it is running, and the copy will fail if it is still open. The first OCR request waits for the model to load; later requests are faster. If the model is not downloaded yet, translation still works.
 
 ### Step 1: download the code and install the Python dependencies
 
