@@ -9,7 +9,7 @@
 | Python | 3.14.7 (tested) | Yes | PSF | The service is written in Python. |
 | RapidOCR | 3.9.2 (tested) | Yes | Apache-2.0 | OCR pipeline. |
 | ONNX Runtime | 1.30.0, `onnxruntime-gpu` (tested) | Yes | MIT | GPU package. CPU-only installations can use `onnxruntime`; that path is not tested. |
-| Pillow | 12.3.0 (tested) | Yes | HPND | Image decoding. |
+| Pillow | 13.0.0 (tested) | Yes | HPND | Image decoding. |
 | NumPy | 2.5.3 (tested) | Yes | BSD-3-Clause | Array conversion. |
 | OpenCV | 5.0.0.93 (tested) | Installed by RapidOCR | Apache-2.0 | Image processing. |
 | NVIDIA driver and CUDA runtime | CUDA 13.4 runtime from the `nvidia-*` pip packages (tested) | For GPU OCR | Proprietary | CPU OCR works without it. |
@@ -19,7 +19,7 @@
 
 The tested configuration was Windows 11 Pro for Workstations 10.0.26300,
 ZDSR 26.7, Python 3.14.7, .NET SDK 10.0.401, RapidOCR 3.9.2, ONNX
-Runtime GPU 1.30.0, Pillow 12.3.0, NumPy 2.5.3, OpenCV 5.0.0.93, llama.cpp
+Runtime GPU 1.30.0, Pillow 13.0.0, NumPy 2.5.3, OpenCV 5.0.0.93, llama.cpp
 b11461 (CUDA 13.4) and Hy-MT3-1.8B Q8_0 on an NVIDIA GPU.
 
 ## Estimated compatibility
@@ -51,7 +51,7 @@ python -m pip install -r service\requirements.txt
 ```
 
 The requirements pin the tested versions:
-`rapidocr==3.9.2`, `pillow==12.3.0`, `numpy==2.5.3`,
+`rapidocr==3.9.2`, `pillow==13.0.0`, `numpy==2.5.3`,
 `opencv-python==5.0.0.93` and `onnxruntime-gpu==1.30.0`. The pins target
 Python 3.14.7; other Python versions may need different package versions.
 
