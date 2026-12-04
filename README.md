@@ -1,61 +1,61 @@
-# ZDSR Local OCR and Translation (zdsr-local-ocr-translate)
+# 争渡读屏本地 OCR 与翻译插件（zdsr-local-ocr-translate）
 
-English | [简体中文](README.zh.md)
+简体中文 | [English](README.en.md)
 
-This is a local OCR and local translation addin set for the ZDSR screen reader.
+这是一套给争渡读屏用的**本地图片识字（OCR）和本地翻译**插件。
 
-Once installed, image recognition, subtitle OCR and foreign-language translation in ZDSR are handled by models on your own computer. As long as you use a local translation model, images and text are not sent to the internet, and there is no per-request API quota to buy.
+装好之后，你在争渡里识图、认字幕或者翻译外文，都会由你自己电脑上的本地模型来完成：只要用的是本地翻译模型，图片和文字都不会传到网上，也不用按次买接口额度。
 
-> **Only need translation?**
-> If you only need text translation and do not want to deal with OCR and Python dependencies, use the standalone translation project: [zdsr-local-translate](https://github.com/John-Sayer/zdsr-local-translate).
-
----
-
-## What it can do
-
-- **Offline OCR**: based on PP-OCRv6, running through RapidOCR and ONNX Runtime. If the computer has an NVIDIA GPU, it is used automatically for fast recognition; without a GPU it falls back to the CPU.
-- **OCR and translation together**: the OCR addin has four modes. It can return the original text only, or recognise and translate into Chinese in one step. You can also filter out unwanted lines with your own rules.
-- **Offline text translation**: connect to LM Studio or another local OpenAI-compatible service, or let the addin start and stop llama.cpp's `llama-server` on demand so it does not use GPU memory when idle.
-- **One service for both addins**: the OCR addin and the translation addin share one background service on `127.0.0.1:26610`, one configuration file and one log.
-- **Two-column recognition**: For documents, web pages, and list/detail layouts with a left and right column, it reads the left column first and then the right, instead of joining the two columns into one sentence.
-- **Reading order cleanup**: Fragments on the same visual line are joined into one sentence, then output from top to bottom and left to right, without jumping around.
-- **Noise filtering**: Removes watermarks, version numbers, frame rates, fixed button labels, and similar clutter. You can filter by four rule types: drop a line containing text, drop a line by regular expression, delete only the matched part, and correct recurring OCR mistakes; you can also drop lines that are too short or text that is much larger than the body.
-- **Stable continuous recognition**: When watching video or subtitles, it waits for the text to settle before reading, so the same sentence is not read again and again; persistent text such as a status bar is not repeated; when the screen goes blank, the previous screen is not left behind.
+> **只需要翻译、不需要识图？**  
+> 如果你只需要文字翻译，不想折腾 OCR 和 Python 依赖包，可以直接用独立的翻译版：[zdsr-local-translate](https://github.com/John-Sayer/zdsr-local-translate)。
 
 ---
 
-## Before you start
+## 它能帮你做什么
 
-This is an early open-source project; configuration keys and interfaces may still change. Check that the computer has the following:
-
-- **System and screen reader**: 64-bit Windows 10 or Windows 11, and a licensed ZDSR installation that supports OCR and translation addins.
-- **Build tools**: Python 3 (to run the local service), the .NET SDK and the .NET Framework 4.8 Targeting Pack (only needed to build the two addin DLLs).
-- **Hardware**: an NVIDIA GPU is optional. OCR also runs on the CPU, but more slowly.
-- **Translation backend (choose one)**:
-  - Option A: use **LM Studio** (or another local OpenAI-compatible server), load a translation model and enable its local server.
-  - Option B: download **llama.cpp** (which includes `llama-server.exe`) and a GGUF translation model. The addin starts the server when needed and stops it after it has been idle.
-
-### Tested environment
-
-The following environment was fully tested. Other similar versions usually work but were not tested one by one:
-
-- OS: Windows 11 x64
-- ZDSR: 26.7
-- Runtime and build: Python 3.14.7, .NET SDK 10.0.401
-- OCR dependencies: RapidOCR 3.9.2, ONNX Runtime GPU 1.30.0 (NVIDIA GPU)
-- Translation backend: llama.cpp b11461 + Tencent Hunyuan Hy-MT3-1.8B (Q8_0 quantisation)
-
-See [docs/DEPENDENCIES.md](docs/DEPENDENCIES.md) for the full dependency list and licences.
+- **离线图片识字（本地 OCR）**：基于 PP-OCRv6（通过 RapidOCR 和 ONNX Runtime 运行）。电脑有 NVIDIA 独立显卡时会自动用显卡加速，识别很快；没有显卡也能自动退回 CPU 运行。
+- **识图同时直接翻译**：OCR 插件内置了四种模式，既可以只认原文，也可以认完直接翻成中文；还支持按自己写的规则过滤掉无用干扰行。
+- **离线文字翻译（本地翻译）**：既可以对接 LM Studio 等本地 OpenAI 兼容服务，也可以让插件按需自动启动和关闭 llama.cpp 的 `llama-server`，平时不占显存。
+- **一套服务管两个插件**：OCR 插件和翻译插件共用本机 `127.0.0.1:26610` 上的同一个后台小服务，共用一份配置文件和日志，省心好维护。
+- **双栏识别**：左右分栏的文档、网页、列表加详情页，会先读完左栏再读右栏，不会把两栏的文字串成一句。
+- **阅读顺序整理**：同一行的碎片会自动拼成一句，再按从上到下、从左到右的顺序输出，不会跳来跳去。
+- **过滤干扰文字**：能去掉水印、版本号、帧率、固定按钮文字这类无用内容；可以按包含文字、正则、删除片段、纠正错字四种规则过滤，也能按行太短或字号太大丢掉。
+- **连续识别稳定**：看视频或字幕时，等文字稳定后再读，不反复重读同一句；状态栏这类常驻文字不重复读；画面变空时不会残留上一屏。
 
 ---
 
-## Step-by-step installation
+## 动手前需要准备什么
 
-> **Note**: fully exit ZDSR before you start. ZDSR locks the addin DLLs while it is running, and the copy will fail if it is still open. The first OCR request waits for the model to load; later requests are faster. If the model is not downloaded yet, translation still works.
+这是一个早期开源项目，后续配置项和接口还可能会调整。开始安装前，请先确认电脑上具备这些条件：
 
-### Step 1: download the code and install the Python dependencies
+- **系统与读屏**：64 位 Windows 10 或 Windows 11，以及已安装并正常授权的争渡读屏（需要支持 OCR 和翻译插件）。
+- **基础开发工具**：Python 3（用于运行本地服务）、.NET SDK 与 .NET Framework 4.8 Targeting Pack（仅在编译两个插件 DLL 时用到）。
+- **硬件说明**：NVIDIA 显卡不是必须的，纯 CPU 也能跑 OCR，只是速度会慢一些。
+- **翻译后端（二选一）**：
+  - 方案 A：使用 **LM Studio**（或其他兼容 OpenAI 接口的本地模型软件），在里面加载一个翻译模型并打开本地服务器。
+  - 方案 B：下载 **llama.cpp**（内含 `llama-server.exe`）和一个 GGUF 格式的翻译模型文件，由本插件自动拉起并在闲置后自动关闭。
 
-Open PowerShell and run these four commands. They clone the code, create a separate `.venv` virtual environment and install the OCR packages:
+### 我们的实测环境
+
+以下环境经过完整实测；其他相近版本通常也能用，但未逐一测试：
+
+- 系统：Windows 11 x64
+- 争渡读屏：26.7
+- 运行与编译环境：Python 3.14.7、.NET SDK 10.0.401
+- OCR 依赖：RapidOCR 3.9.2、ONNX Runtime GPU 1.30.0（NVIDIA 显卡）
+- 翻译后端：llama.cpp b11461 + 腾讯混元 Hy-MT3-1.8B（Q8_0 量化）
+
+完整的依赖清单与许可证见 [docs/DEPENDENCIES.md](docs/DEPENDENCIES.md)。
+
+---
+
+## 一步一步安装
+
+> **注意**：开始前请**先完全退出争渡读屏**。争渡运行期间会占用插件 DLL 文件，不退出会导致安装复制失败。第一次识图会等模型加载，之后会快；模型没下好时，翻译功能仍然能用。
+
+### 第一步：下载代码并安装 Python 依赖
+
+打开 PowerShell，依次运行下面四条命令（会拉取代码、建一个独立的 `.venv` 虚拟环境并装好 OCR 需要的包）：
 
 ```powershell
 git clone https://github.com/John-Sayer/zdsr-local-ocr-translate.git
@@ -65,9 +65,9 @@ py -3 -m venv .venv
 .venv\Scripts\python -m pip install -r service\requirements.txt
 ```
 
-### Step 2: build and install the two addins
+### 第二步：编译并安装两个插件
 
-Still in PowerShell, run the installer. If ZDSR is not installed in the default location, change the path after `-ZdsrDir`:
+继续在 PowerShell 中运行安装脚本。如果你的争渡读屏没有装在默认路径，把下面 `-ZdsrDir` 后面的路径改成你实际的争渡安装目录：
 
 ```powershell
 powershell -NoProfile -File scripts\install.ps1 `
@@ -75,39 +75,39 @@ powershell -NoProfile -File scripts\install.ps1 `
     -PythonExe ".venv\Scripts\pythonw.exe"
 ```
 
-The command builds both addins, installs the background service to `%LOCALAPPDATA%\zdsr-local-ocr`, and copies the built addins into ZDSR's addin directories.
+这条命令会自动帮你做三件事：编译两个插件、把后台服务安装到 `%LOCALAPPDATA%\zdsr-local-ocr`、把编译好的两个插件复制到争渡的插件目录里。
 
-### Step 3: download the OCR models
+### 第三步：下载 OCR 模型
 
-Run the model download script. By default it downloads the lightweight PP-OCRv6 `small` models (about 31 MB) into the installed service directory:
+运行模型下载脚本，默认会把轻量版 PP-OCRv6 `small` 模型（约 31 MB）下到已安装的服务目录里：
 
 ```powershell
 powershell -NoProfile -File scripts\download-models.ps1
 ```
 
-If you want the larger model for better small-text recognition, add `-Size medium`, download again, and change `ocr.size` to `medium` in the configuration file. See [docs/MODELS.md](docs/MODELS.md) for manual download links and model licences.
+如果你想要识别小字更准的大号模型，可以加上 `-Size medium` 参数重新下载，再去配置文件里把 `ocr.size` 改成 `medium`。手动下载地址和模型协议见 [docs/MODELS.md](docs/MODELS.md)。
 
-### Step 4: configure the translation model
+### 第四步：配置翻译模型
 
-Open the installed configuration file in Notepad. Edit the installed copy below, not the `config.example.json` template in the repository:
+用记事本打开安装好的配置文件（注意：改的是下面这份已安装的文件，不是代码仓库里的 `config.example.json` 模板）：
 
 ```text
 %LOCALAPPDATA%\zdsr-local-ocr\service\config.json
 ```
 
-Change the fields for the translation method you chose:
+根据你选的翻译方式，修改文件里对应的几项：
 
-- **LM Studio (or another local OpenAI-compatible service)**: set `backend` to `"openai"`, then fill in the local service address and the model ID shown by the software:
+- **如果你用 LM Studio（或其它 OpenAI 兼容本地服务）**：把 `backend` 设为 `"openai"`，填上本地服务地址和你在软件里看到的模型 ID：
 
 ```json
 {
   "backend": "openai",
   "base_url": "http://127.0.0.1:1234",
-  "model": "the model ID shown by LM Studio"
+  "model": "这里填 LM Studio 里显示的模型 ID"
 }
 ```
 
-- **llama-server (the addin starts and stops it)**: set `backend` to `"llama-server"`, then fill in the full paths to `llama-server.exe` and the `.gguf` model file. In JSON, write each backslash as `\\`:
+- **如果你用 llama-server（让插件自己按需启停）**：把 `backend` 设为 `"llama-server"`，填上 `llama-server.exe` 和 `.gguf` 模型文件的完整路径（注意 JSON 里反斜杠要写双斜杠 `\\`）：
 
 ```json
 {
@@ -117,80 +117,80 @@ Change the fields for the translation method you chose:
 }
 ```
 
-### Step 5: enable the addins in ZDSR
+### 第五步：在争渡读屏里启用
 
-Restart ZDSR and switch the engines in its settings:
+重新启动争渡读屏，在争渡设置里分别切换引擎：
 
-- **OCR engine**: choose **`本地OCR`**.
-- **Translation engine**: choose **`本地翻译`**, add the language pairs you need and set it as the default.
+- **OCR 引擎**：选择 **`本地OCR`**。
+- **翻译引擎**：选择 **`本地翻译`**，按需要添加语言组合并设为默认。
 
-`本地OCR` provides four recognition types. Use ZDSR's shortcut for switching the OCR type to cycle through them:
+`本地OCR` 提供了四种识别类型，使用争渡的切换识别类型快捷键就能按需切换：
 
-- **Filtered**: recognise the original text and remove noise lines according to your rules.
-- **Unfiltered**: return every recognised line unchanged.
-- **Translate to Chinese, filtered**: filter noise first, then translate foreign text into Chinese.
-- **Translate to Chinese, unfiltered**: translate all recognised foreign text into Chinese without filtering.
+- **过滤**：识别原文，并按规则去掉杂项行。
+- **不过滤**：原样输出识别到的全部文字。
+- **翻译成中文 过滤**：先过滤杂项，再把外文直接翻译成中文。
+- **翻译成中文 不过滤**：不过滤，直接把识别到的外文翻译成中文。
 
 ---
 
-## Common settings and useful features
+## 常用配置与实用小功能
 
-The configuration file is `%LOCALAPPDATA%\zdsr-local-ocr\service\config.json`. The most commonly changed settings are:
+配置文件路径为 `%LOCALAPPDATA%\zdsr-local-ocr\service\config.json`。最常调整的几项如下：
 
-| Key | Default | Description |
+| 配置项 | 默认值 | 作用说明 |
 |---|---|---|
-| `port` | `26610` | Local service port. Both addins connect to this port. |
-| `backend` | `openai` | Translation backend: `openai` or `llama-server`. |
-| `chunk_tokens` | `700` | Approximate token size of each chunk when translating long text, to avoid context errors. |
-| `ocr.size` | `small` | OCR model size: `small` or `medium`. |
-| `ocr.use_cuda` | `true` | Prefer the NVIDIA GPU for OCR. |
-| `ocr.limit_side` | `960` | Scale the longest image edge to this size before recognition. Smaller is faster; larger is better for small text. |
-| `ocr.gpu_mem_mb` | `2048` | GPU memory limit for OCR, in MB. |
-| `filter.min_chars` | `1` | When filtering, drop lines shorter than this number of characters. |
-| `subtitle.enabled` | `true` | Stabilise continuous subtitle recognition and avoid repeated reading. |
+| `port` | `26610` | 本地服务监听端口，两个插件固定连接这个端口 |
+| `backend` | `openai` | 翻译后端类型，填 `openai` 或 `llama-server` |
+| `chunk_tokens` | `700` | 翻译长文字时每段大约切多少 token，避免超长报错 |
+| `ocr.size` | `small` | OCR 模型规格，可选 `small` 或 `medium` |
+| `ocr.use_cuda` | `true` | 是否优先用 NVIDIA 显卡跑 OCR |
+| `ocr.limit_side` | `960` | 识别前把图片最长边缩到多少像素，越小越快、越大看小字越清 |
+| `ocr.gpu_mem_mb` | `2048` | 给 OCR 分配的显存上限（单位 MB） |
+| `filter.min_chars` | `1` | 开启过滤时，丢掉少于这么多个字的短行 |
+| `subtitle.enabled` | `true` | 连续识别字幕时稳定输出，减少反复重读 |
 
-### Glossary and filter rules (optional)
+### 术语表与过滤规则（可选）
 
-Two example files are installed next to `config.json`:
+在 `config.json` 同目录下，已经放了两份示例文件：
 
-- **Custom glossary**: copy `glossary.example.txt` to `glossary.txt` to fix the translation of proper nouns.
-- **Custom OCR filter rules**: copy `filter.example.txt` to `filter.txt` to hide watermarks, version numbers, frame-rate counters and other noise.
+- **自定义术语表**：把 `glossary.example.txt` 复制改名为 `glossary.txt`，可以固定某些专有名词的译法。
+- **自定义 OCR 过滤规则**：把 `filter.example.txt` 复制改名为 `filter.txt`，可以屏蔽水印、版本号、帧率等干扰文字。
 
-Both files take effect when saved; no service restart is needed.
-
----
-
-## More documentation
-
-For interface details, other translation models, or installation errors, see the detailed English documentation in `docs`:
-
-- [Local service HTTP API (docs/API.md)](docs/API.md)
-- [ZDSR addins and manual build (docs/ADDIN.md)](docs/ADDIN.md)
-- [OCR engine, reading order and subtitle stabilisation (docs/OCR.md)](docs/OCR.md)
-- [OCR and translation model downloads and settings (docs/MODELS.md)](docs/MODELS.md)
-- [Dependency versions and licences (docs/DEPENDENCIES.md)](docs/DEPENDENCIES.md)
-- [Troubleshooting (docs/TROUBLESHOOTING.md)](docs/TROUBLESHOOTING.md)
+这两个文件都是改完保存就自动生效，不需要重启服务。
 
 ---
 
-## Privacy
+## 进阶文档
 
-The local service listens only on the loopback address `127.0.0.1`. It has no telemetry and does not send your screenshots or text to any cloud server.
+如果你想了解接口细节、换其他翻译模型，或者安装使用中遇到了报错，可以继续看 `docs` 目录下的英文详细文档：
 
-If you change the `openai` backend's `base_url` to a remote online service, text will be sent to the server you specify. That is no longer a purely local setup; please handle the data accordingly.
+- [本地服务 HTTP 接口（docs/API.md）](docs/API.md)
+- [争渡插件说明与手动构建（docs/ADDIN.md）](docs/ADDIN.md)
+- [OCR 引擎、排版排序与字幕防抖说明（docs/OCR.md）](docs/OCR.md)
+- [OCR 与翻译模型下载及参数说明（docs/MODELS.md）](docs/MODELS.md)
+- [依赖版本与许可证清单（docs/DEPENDENCIES.md）](docs/DEPENDENCIES.md)
+- [常见问题与故障排查（docs/TROUBLESHOOTING.md）](docs/TROUBLESHOOTING.md)
 
-## Contributing
+---
 
-Issues and pull requests are welcome. Before submitting changes, run `python tools/check_repo.py` as a pre-release check.
+## 隐私说明
 
-## Disclaimer
+本地服务只监听本机回环地址 `127.0.0.1`，没有任何统计上报，也不会主动把你的截图或文本发往任何云端服务器。
 
-This is an independent third-party open-source project. It is not affiliated with, endorsed by, or officially authorised by ZDSR or its developer, Zhiduo Technology. "争渡" and "ZDSR" are trademarks of their owner.
+如果你自己把 `openai` 后端的 `base_url` 改成了远程在线接口，文字就会发到你填的那个远程服务器，这就不再属于“纯本地运行”范围，请自行注意数据安全。
 
-This repository does not contain any ZDSR binaries, SDK files or icons, and does not contain any code that bypasses ZDSR licensing. Do not add such content to any package or release artifact.
+## 参与贡献
 
-## Licence
+欢迎提交 Issue 反馈问题或提交 Pull Request 改进代码。提交改动前，请运行一次 `python tools/check_repo.py` 做发布前检查。
 
-This project is released under **Apache-2.0**. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
+## 免责声明
 
-ZDSR and its addin SDK are proprietary and are not distributed with this repository. Building and using the addins requires a legally installed and licensed copy of ZDSR.
+本项目是独立的第三方开源项目，与争渡读屏及其开发商（之多科技）没有任何隶属、背书或官方授权关系。“争渡”和“ZDSR”是其权利人的商标。
+
+本仓库不包含任何争渡读屏的二进制文件、SDK 文件或图标，也不包含任何绕过争渡软件授权机制的代码；任何打包或发布产物中也不得加入这些内容。
+
+## 开源许可证
+
+本项目采用 **Apache-2.0** 协议开源，详情见 [LICENSE](LICENSE) 和 [NOTICE](NOTICE)。
+
+争渡读屏及其插件 SDK 属于专有软件，不随本仓库分发。构建和使用本插件需要你在本机合法安装并授权使用争渡读屏。
